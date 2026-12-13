@@ -2,6 +2,8 @@
 *.tfstate
 *.tfstate.*
 *.tfvars
+!dev/dev.tfvars
+!prod/prod.tfvars
 *.tfvars.json
 crash.log
 crash.*.log

@@ -12,7 +12,7 @@ resource "aws_instance" "main" {
               systemctl enable nginx
               systemctl start nginx
 
-              echo "Welcome to Murkulu ${var.environment}!" > /usr/share/nginx/html/index.html
+              echo "Welcome to My second project in ${var.environment} environment!" > /usr/share/nginx/html/index.html
               EOF
 
   tags = {

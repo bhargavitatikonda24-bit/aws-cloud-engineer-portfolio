@@ -94,3 +94,42 @@ jobs:
       - name: Verify AWS identity
         run: aws sts get-caller-identity
 
+  terraform-plan:
+    name: Terraform Plan - ${{ matrix.environment }}
+    runs-on: ubuntu-latest
+    needs: terraform-check
+    if: github.event_name == 'push'
+
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [dev, prod]
+
+    environment: ${{ matrix.environment }}
+
+    defaults:
+      run:
+        working-directory: ${{ matrix.environment }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.2
+
+      - name: Configure AWS credentials using OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ matrix.environment == 'dev' && 'arn:aws:iam::830523816602:role/GitHubActions-DEV-Role' || 'arn:aws:iam::830523816602:role/GitHubActions-PROD-Role' }}
+          aws-region: ap-southeast-2
+          audience: sts.amazonaws.com
+
+      - name: Initialize Terraform
+        run: terraform init -input=false
+
+      - name: Generate Terraform Plan
+        run: terraform plan -input=false -var-file="${{ matrix.environment }}.tfvars" -no-color
+

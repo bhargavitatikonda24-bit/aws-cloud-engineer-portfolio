@@ -131,5 +131,12 @@ jobs:
         run: terraform init -input=false
 
       - name: Generate Terraform Plan
-        run: terraform plan -input=false -var-file="${{ matrix.environment }}.tfvars" -no-color
+        run: terraform plan -input=false -var-file="${{ matrix.environment }}.tfvars" -out=tfplan
+
+      - name: Save Terraform Plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: terraform-plan-${{ matrix.environment }}
+          path: tfplan
+          retention-days: 5
 
